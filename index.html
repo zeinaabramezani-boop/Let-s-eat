@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Let's Eat! - Restaurant Order Taker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+    :root {
+      --bg-sky: #87CEEB;
+      --wood-dark: #6D3B1E;
+      --wood-light: #A05A2C;
+      --cream: #FFFDF7;
+      --primary: #FF6B35;
+      --secondary: #2EC4B6;
+      --accent: #FFBE0B;
+      --card-bg: #FFFFFF;
+      --card-border: #D9E2EC;
+      --text-main: #1F2937;
+      --danger: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #74C0FC 0%, #D0EBFF 60%, #FFE8CC 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      color: var(--text-main);
+    }
+
+    /* Animated Clouds */
+    .clouds {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 180px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50px;
+      animation: floatCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .c1 { width: 110px; height: 36px; top: 20px; left: -120px; animation-duration: 28s; }
+    .c1::before { width: 50px; height: 50px; top: -24px; left: 16px; }
+    .c1::after { width: 38px; height: 38px; top: -16px; right: 18px; }
+
+    .c2 { width: 140px; height: 42px; top: 75px; left: -160px; animation-duration: 38s; animation-delay: 8s; }
+    .c2::before { width: 64px; height: 64px; top: -30px; left: 22px; }
+    .c2::after { width: 46px; height: 46px; top: -20px; right: 22px; }
+
+    @keyframes floatCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* Game Container */
+    .game-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 95%;
+      max-width: 520px;
+      background: var(--cream);
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18), 0 0 0 6px #FFF;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    /* Striped Awning */
+    .awning {
+      height: 34px;
+      background: repeating-linear-gradient(
+        90deg,
+        #FF595E 0px,
+        #FF595E 28px,
+        #FFFFFF 28px,
+        #FFFFFF 56px
+      );
+      border-bottom: 5px solid #D9383E;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+
+    /* Hanging Lamps */
+    .lamps {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 30px;
+      height: 24px;
+      pointer-events: none;
+    }
+    .lamp {
+      width: 28px;
+      height: 16px;
+      background: #FFBE0B;
+      border-radius: 14px 14px 4px 4px;
+      position: relative;
+      transform-origin: top center;
+      animation: swing 3.5s ease-in-out infinite alternate;
+      box-shadow: 0 6px 14px rgba(255, 190, 11, 0.5);
+    }
+    .lamp::before {
+      content: '';
+      position: absolute;
+      top: -10px; left: 13px;
+      width: 2px; height: 10px;
+      background: #4B5563;
+    }
+    .lamp:nth-child(2) { animation-delay: 1.2s; }
+    @keyframes swing {
+      from { transform: rotate(-5deg); }
+      to { transform: rotate(5deg); }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      padding: 18px 20px 24px;
+      text-align: center;
+    }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Start Screen */
+    .badge-unit {
+      display: inline-block;
+      background: #FFBE0B;
+      color: #5C3A00;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 0 #D99B00;
+    }
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 2.1rem;
+      color: #FF595E;
+      text-shadow: 2px 2px 0 #FFE5E5;
+    }
+    .subtitle {
+      font-size: 1rem;
+      color: #4B5563;
+      margin-bottom: 16px;
+    }
+    .teacher-credit {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 2px dashed #7DD3FC;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+    .input-group input {
+      width: 85%;
+      max-width: 300px;
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border: 3px solid #CBD5E1;
+      border-radius: 16px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus {
+      border-color: var(--secondary);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 24px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:active {
+      transform: translateY(3px);
+    }
+    .btn-start {
+      background: #10B981;
+      color: white;
+      box-shadow: 0 5px 0 #059669;
+    }
+    .btn-sound-test {
+      background: #3B82F6;
+      color: white;
+      box-shadow: 0 5px 0 #2563EB;
+      font-size: 1rem;
+      padding: 13px 18px;
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F1F5F9;
+      padding: 8px 12px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-item {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hearts {
+      display: flex;
+      gap: 3px;
+      font-size: 1.2rem;
+    }
+    .heart {
+      transition: transform 0.3s, opacity 0.3s;
+      display: inline-block;
+    }
+    .heart.lost {
+      opacity: 0.25;
+      filter: grayscale(100%);
+      transform: scale(0.8);
+    }
+    .heart.shake {
+      animation: heartBreak 0.45s ease;
+    }
+    @keyframes heartBreak {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.35) rotate(-15deg); }
+      50% { transform: scale(0.8) rotate(15deg); }
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: #FFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn.active-mode {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+    }
+
+    /* Timer Bar */
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10B981, #F59E0B, #EF4444);
+      transition: width 0.2s linear;
+    }
+
+    /* Stage: Character & Speech Bubble */
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 3px solid #FED7AA;
+      border-radius: 22px;
+      padding: 14px 12px;
+      margin-bottom: 14px;
+      position: relative;
+      min-height: 148px;
+    }
+
+    .character-box {
+      width: 110px;
+      height: 125px;
+      flex-shrink: 0;
+      position: relative;
+      animation: idleBob 2.2s ease-in-out infinite;
+    }
+    .character-box.happy-jump {
+      animation: happyJump 0.55s ease;
+    }
+    .character-box.sad-shake {
+      animation: sadShake 0.45s ease;
+    }
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-18px) scale(1.08); }
+    }
+    @keyframes sadShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* Mouth animation while talking */
+    .talking .char-mouth {
+      animation: talkMouth 0.22s infinite alternate;
+      transform-origin: center;
+    }
+    @keyframes talkMouth {
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.3); }
+    }
+
+    /* Blinking eyes */
+    .char-eyes {
+      animation: blinkEyes 4s infinite;
+      transform-origin: center;
+    }
+    @keyframes blinkEyes {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: #FFFFFF;
+      border: 3px solid #38BDF8;
+      border-radius: 20px;
+      padding: 12px 14px;
+      position: relative;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 10px 12px 10px 0;
+      border-style: solid;
+      border-color: transparent #38BDF8 transparent transparent;
+    }
+    .speech-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+    .speech-text.hidden-listening {
+      color: #64748B;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .listen-btn {
+      background: #0EA5E9;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #0284C7;
+    }
+    .listen-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Sound Wave Animation */
+    .sound-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+    .sound-wave span {
+      width: 3px;
+      height: 4px;
+      background: #FFF;
+      border-radius: 2px;
+    }
+    .speaking .sound-wave span {
+      animation: waveBar 0.4s infinite alternate;
+    }
+    .speaking .sound-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .speaking .sound-wave span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes waveBar {
+      from { height: 4px; }
+      to { height: 13px; }
+    }
+
+    /* Wooden Counter & Options */
+    .counter-top {
+      background: linear-gradient(180deg, #B4652E 0%, #8C4A1C 100%);
+      border-radius: 20px;
+      padding: 14px 12px;
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.2), 0 6px 0 #5C2E0E;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .food-card {
+      background: var(--card-bg);
+      border: 3px solid var(--card-border);
+      border-radius: 18px;
+      padding: 10px 6px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+      box-shadow: 0 5px 0 #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .food-card:hover {
+      transform: translateY(-2px);
+    }
+    .food-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #CBD5E1;
+    }
+    .food-card.disabled {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .food-svg {
+      width: 74px;
+      height: 74px;
+      margin-bottom: 6px;
+    }
+    .food-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1E293B;
+      background: #F8FAFC;
+      padding: 2px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #E2E8F0;
+    }
+
+    /* Steam animation for hot food */
+    .steam-path {
+      animation: steamRise 2s ease-in-out infinite;
+      opacity: 0.7;
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(3px); opacity: 0.2; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-5px); opacity: 0; }
+    }
+
+    /* Feedback Toast */
+    .feedback-banner {
+      min-height: 32px;
+      margin-top: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #FFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .footer-credit {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    /* End / Game Over Screen */
+    .trophy {
+      font-size: 4rem;
+      margin: 6px 0;
+      animation: happyJump 1.5s infinite;
+    }
+    .cert-box {
+      background: #FFFBEB;
+      border: 3px dashed #F59E0B;
+      border-radius: 20px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .cert-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #D97706;
+      margin: 4px 0;
+    }
+    .cert-score {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #059669;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
+
+  <div class="game-wrapper">
+    <div class="awning"></div>
+    <div class="lamps">
+      <div class="lamp"></div>
+      <div class="lamp"></div>
+      <div class="lamp"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="screen active">
+      <div class="badge-unit">Unit 8 • Let's Eat!</div>
+      <h1>Restaurant Order Taker</h1>
+      <p class="subtitle">Listen, read, and serve the right food!</p>
+      <div class="teacher-credit">Created by Ms.Ramezanzadeh</div>
+
+      <div class="input-group">
+        <input type="text" id="studentNameInput" placeholder="Enter your name..." maxlength="24" autocomplete="off" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-sound-test" id="testSoundBtn" type="button">🔊 Test Sound</button>
+        <button class="btn btn-start" id="startGameBtn" type="button">▶ Start Game!</button>
+      </div>
+      <p id="soundStatus" style="font-size:0.85rem; color:#0284C7; margin-top:10px; min-height:20px;"></p>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="screen">
+      <div class="hud">
+        <div class="hud-item">
+          <div class="hearts" id="heartsDisplay">
+            <span class="heart" id="h1">❤️</span>
+            <span class="heart" id="h2">❤️</span>
+            <span class="heart" id="h3">❤️</span>
+          </div>
+        </div>
+        <div class="hud-item" id="roundDisplay">1 / 10</div>
+        <div class="hud-item">⭐ <span id="scoreDisplay">0</span></div>
+        <div class="hud-controls">
+          <button class="icon-btn" id="toggleTextBtn" title="Listening Mode (Hide/Show Text)">👁️</button>
+          <button class="icon-btn" id="toggleMusicBtn" title="Cafe Music">🎵</button>
+        </div>
+      </div>
+
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <div class="stage">
+        <div class="character-box" id="characterBox"></div>
+        <div class="speech-bubble">
+          <p class="speech-text" id="speechText">He has got rice.</p>
+          <button class="listen-btn" id="replayAudioBtn" type="button">
+            🔊 Listen
+            <span class="sound-wave"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="counter-top">
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback-banner" id="feedbackBanner"></div>
+      </div>
+
+      <div class="footer-credit">Created by Ms.Ramezanzadeh</div>
+    </div>
+
+    <!-- END / GAME OVER SCREEN -->
+    <div id="endScreen" class="screen">
+      <div class="trophy" id="endEmoji">🏆</div>
+      <h1 id="endTitle">Great Job!</h1>
+      <div class="cert-box">
+        <div style="font-size:0.95rem; color:#78350F;">Super Chef Certificate</div>
+        <div class="cert-name" id="certStudentName">Student</div>
+        <div class="cert-score" id="certFinalScore">Score: 100 / 100</div>
+        <div id="certStreakMsg" style="font-size:0.9rem; color:#4B5563;"></div>
+        <div style="margin-top:10px; font-size:0.88rem; font-weight:700; color:#0369A1;">Created by Ms.Ramezanzadeh</div>
+      </div>
+      <button class="btn btn-start" id="playAgainBtn" type="button">🔄 Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Vocabulary & Illustrations (10 Unit 8 Words)
+    const FOODS = [
+      {
+        id: 'bread',
+        label: 'bread',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="78" rx="38" ry="10" fill="#CBD5E1"/>
+          <path d="M22 44 C22 26, 78 26, 78 44 L78 70 C78 75, 22 75, 22 70 Z" fill="#D97706"/>
+          <path d="M22 44 C22 25, 78 25, 78 44 C78 50, 22 50, 22 44 Z" fill="#F59E0B"/>
+          <path d="M35 36 Q42 42 48 36 M54 36 Q61 42 67 36" stroke="#B45309" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'butter',
+        label: 'butter',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="78" rx="40" ry="11" fill="#93C5FD"/>
+          <polygon points="24,62 56,46 78,56 46,72" fill="#FDE047"/>
+          <polygon points="24,62 46,72 46,56 24,46" fill="#FACC15"/>
+          <polygon points="46,72 78,56 78,42 46,56" fill="#EAB308"/>
+          <polygon points="24,46 56,32 78,42 46,56" fill="#FEF08A"/>
+        </svg>`
+      },
+      {
+        id: 'cheese',
+        label: 'cheese',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="80" rx="38" ry="10" fill="#CBD5E1"/>
+          <polygon points="20,66 78,72 78,44 20,40" fill="#FACC15"/>
+          <polygon points="20,40 54,24 78,44" fill="#FEF08A"/>
+          <circle cx="36" cy="54" r="5" fill="#EAB308"/>
+          <circle cx="58" cy="58" r="6" fill="#EAB308"/>
+          <circle cx="48" cy="48" r="3.5" fill="#EAB308"/>
+        </svg>`
+      },
+      {
+        id: 'chicken',
+        label: 'chicken',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="78" rx="40" ry="11" fill="#CBD5E1"/>
+          <path class="steam-path" d="M40 24 Q36 16 42 10 M58 24 Q54 16 60 10" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="48" cy="56" rx="25" ry="17" fill="#C2410C"/>
+          <ellipse cx="46" cy="52" rx="19" ry="12" fill="#EA580C"/>
+          <rect x="66" y="46" width="16" height="8" rx="4" transform="rotate(-20 66 46)" fill="#F8FAFC"/>
+          <circle cx="82" cy="42" r="4.5" fill="#F8FAFC"/>
+          <circle cx="80" cy="46" r="4.5" fill="#F8FAFC"/>
+        </svg>`
+      },
+      {
+        id: 'fish',
+        label: 'fish',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="78" rx="40" ry="10" fill="#CBD5E1"/>
+          <polygon points="72,54 88,40 85,54 88,68" fill="#38BDF8"/>
+          <ellipse cx="46" cy="54" rx="28" ry="15" fill="#7DD3FC"/>
+          <path d="M20 54 Q46 36 72 54 Q46 72 20 54" fill="#0284C7" opacity="0.25"/>
+          <circle cx="29" cy="51" r="3.5" fill="#0F172A"/>
+          <circle cx="28" cy="50" r="1.2" fill="#FFF"/>
+          <path d="M44 47 Q48 54 44 61 M53 47 Q57 54 53 61" stroke="#0369A1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'milk',
+        label: 'milk',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="84" rx="28" ry="8" fill="#CBD5E1"/>
+          <rect x="32" y="34" width="36" height="48" rx="4" fill="#F8FAFC" stroke="#3B82F6" stroke-width="2.5"/>
+          <polygon points="32,34 50,20 68,34" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2.5"/>
+          <rect x="44" y="15" width="12" height="6" rx="2" fill="#2563EB"/>
+          <rect x="33.5" y="48" width="33" height="18" fill="#3B82F6"/>
+          <text x="50" y="61" font-size="11" font-weight="bold" fill="#FFF" text-anchor="middle">MILK</text>
+        </svg>`
+      },
+      {
+        id: 'potato',
+        label: 'potato',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <ellipse cx="50" cy="78" rx="36" ry="10" fill="#CBD5E1"/>
+          <path class="steam-path" d="M46 28 Q42 20 48 14" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="56" rx="26" ry="19" fill="#B45309"/>
+          <ellipse cx="48" cy="53" rx="22" ry="15" fill="#D97706"/>
+          <path d="M42 42 L56 54 M56 42 L42 54" stroke="#FEF08A" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="34" cy="58" r="2" fill="#78350F"/>
+          <circle cx="64" cy="58" r="2" fill="#78350F"/>
+        </svg>`
+      },
+      {
+        id: 'rice',
+        label: 'rice',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <path class="steam-path" d="M42 26 Q38 18 44 12 M56 26 Q52 18 58 12" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M24 50 C24 30, 76 30, 76 50 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+          <path d="M20 50 L80 50 L70 76 C68 80, 32 80, 30 76 Z" fill="#10B981"/>
+          <rect x="20" y="48" width="60" height="6" rx="3" fill="#059669"/>
+          <ellipse cx="42" cy="40" rx="3" ry="1.5" fill="#CBD5E1"/>
+          <ellipse cx="56" cy="38" rx="3" ry="1.5" fill="#CBD5E1"/>
+          <ellipse cx="50" cy="44" rx="3" ry="1.5" fill="#CBD5E1"/>
+        </svg>`
+      },
+      {
+        id: 'salad',
+        label: 'salad',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <circle cx="34" cy="46" r="14" fill="#22C55E"/>
+          <circle cx="50" cy="42" r="15" fill="#16A34A"/>
+          <circle cx="66" cy="46" r="14" fill="#4ADE80"/>
+          <circle cx="42" cy="46" r="6" fill="#EF4444"/>
+          <circle cx="60" cy="45" r="6" fill="#EF4444"/>
+          <path d="M20 50 L80 50 L72 78 C70 82, 30 82, 28 78 Z" fill="#D97706"/>
+          <rect x="19" y="48" width="62" height="6" rx="3" fill="#B45309"/>
+        </svg>`
+      },
+      {
+        id: 'soup',
+        label: 'soup',
+        svg: `<svg viewBox="0 0 100 100" class="food-svg">
+          <path class="steam-path" d="M40 28 Q36 20 42 14 M58 28 Q54 20 60 14" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="14" y="52" width="12" height="8" rx="4" fill="#65A30D"/>
+          <rect x="74" y="52" width="12" height="8" rx="4" fill="#65A30D"/>
+          <path d="M22 46 L78 46 L74 78 C72 83, 28 83, 26 78 Z" fill="#84CC16"/>
+          <ellipse cx="50" cy="46" rx="28" ry="8" fill="#EA580C"/>
+          <circle cx="42" cy="46" r="3" fill="#FACC15"/>
+          <circle cx="56" cy="47" r="2.5" fill="#22C55E"/>
+        </svg>`
+      }
+    ];
+
+    // 2. Characters (He / She matching the book)
+    const CHARACTERS = [
+      {
+        pronoun: 'He',
+        svg: `<svg viewBox="0 0 120 130" width="110" height="125">
+          <path d="M30 125 C30 92, 90 92, 90 125 Z" fill="#EF4444"/>
+          <rect x="52" y="80" width="16" height="16" fill="#FDBA74"/>
+          <circle cx="60" cy="56" r="28" fill="#FED7AA"/>
+          <path d="M32 52 C32 24, 88 24, 88 52 C84 36, 36 36, 32 52 Z" fill="#1E293B"/>
+          <g class="char-eyes">
+            <circle cx="49" cy="54" r="3.5" fill="#0F172A"/>
+            <circle cx="71" cy="54" r="3.5" fill="#0F172A"/>
+          </g>
+          <ellipse class="char-mouth" cx="60" cy="69" rx="7" ry="4.5" fill="#991B1B"/>
+        </svg>`
+      },
+      {
+        pronoun: 'He',
+        svg: `<svg viewBox="0 0 120 130" width="110" height="125">
+          <path d="M28 125 C28 92, 92 92, 92 125 Z" fill="#FACC15"/>
+          <path d="M38 98 L82 98 L82 125 L38 125 Z" fill="#2563EB"/>
+          <rect x="52" y="80" width="16" height="16" fill="#FDBA74"/>
+          <circle cx="60" cy="56" r="27" fill="#FED7AA"/>
+          <path d="M33 50 C33 25, 87 25, 87 50 C80 38, 40 38, 33 50 Z" fill="#78350F"/>
+          <g class="char-eyes">
+            <circle cx="49" cy="54" r="3.5" fill="#0F172A"/>
+            <circle cx="71" cy="54" r="3.5" fill="#0F172A"/>
+          </g>
+          <ellipse class="char-mouth" cx="60" cy="69" rx="7" ry="4.5" fill="#991B1B"/>
+        </svg>`
+      },
+      {
+        pronoun: 'She',
+        svg: `<svg viewBox="0 0 120 130" width="110" height="125">
+          <path d="M26 54 L26 115 L94 115 L94 54 Z" fill="#1E293B"/>
+          <path d="M28 125 C28 92, 92 92, 92 125 Z" fill="#F472B6"/>
+          <rect x="52" y="80" width="16" height="16" fill="#FDBA74"/>
+          <circle cx="60" cy="56" r="27" fill="#FED7AA"/>
+          <path d="M33 52 C33 26, 87 26, 87 52 C76 38, 44 38, 33 52 Z" fill="#1E293B"/>
+          <g class="char-eyes">
+            <circle cx="49" cy="54" r="3.5" fill="#0F172A"/>
+            <circle cx="71" cy="54" r="3.5" fill="#0F172A"/>
+          </g>
+          <ellipse class="char-mouth" cx="60" cy="69" rx="7" ry="4.5" fill="#BE123C"/>
+        </svg>`
+      },
+      {
+        pronoun: 'She',
+        svg: `<svg viewBox="0 0 120 130" width="110" height="125">
+          <path d="M30 125 C30 92, 90 92, 90 125 Z" fill="#EC4899"/>
+          <rect x="52" y="80" width="16" height="16" fill="#FDBA74"/>
+          <circle cx="60" cy="56" r="27" fill="#FED7AA"/>
+          <path d="M33 48 C33 24, 87 24, 87 48 L33 48 Z" fill="#92400E"/>
+          <g class="char-eyes">
+            <circle cx="49" cy="54" r="3.5" fill="#0F172A"/>
+            <circle cx="71" cy="54" r="3.5" fill="#0F172A"/>
+          </g>
+          <ellipse class="char-mouth" cx="60" cy="69" rx="7" ry="4.5" fill="#BE123C"/>
+        </svg>`
+      }
+    ];
+
+    // 3. Three-Layer Audio Engine (Web Audio SFX + SpeechSynthesis + Cloud TTS Fallback)
+    let audioCtx = null;
+    let musicInterval = null;
+    let isMusicOn = false;
+    let currentFallbackAudio = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playCorrectSfx() {
+      playTone(523.25, 'sine', 0.14, 0);
+      playTone(659.25, 'sine', 0.14, 0.1);
+      playTone(783.99, 'triangle', 0.25, 0.2);
+    }
+
+    function playWrongSfx() {
+      playTone(240, 'sawtooth', 0.18, 0);
+      playTone(180, 'sawtooth', 0.28, 0.14);
+    }
+
+    function playHeartBonusSfx() {
+      playTone(587.33, 'sine', 0.12, 0);
+      playTone(880, 'sine', 0.25, 0.12);
+    }
+
+    function toggleCafeMusic() {
+      const btn = document.getElementById('toggleMusicBtn');
+      if (isMusicOn) {
+        clearInterval(musicInterval);
+        isMusicOn = false;
+        btn.classList.remove('active-mode');
+      } else {
+        unlockAudio();
+        isMusicOn = true;
+        btn.classList.add('active-mode');
+        const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+        let step = 0;
+        musicInterval = setInterval(() => {
+          if (!isMusicOn) return;
+          playTone(notes[step % notes.length], 'sine', 0.35, 0);
+          step++;
+        }, 550);
+      }
+    }
+
+    function speakSentence(text) {
+      unlockAudio();
+      const charBox = document.getElementById('characterBox');
+      const replayBtn = document.getElementById('replayAudioBtn');
+      if (charBox) charBox.classList.add('talking');
+      if (replayBtn) replayBtn.classList.add('speaking');
+
+      if (currentFallbackAudio) {
+        currentFallbackAudio.pause();
+        currentFallbackAudio = null;
+      }
+
+      let speechStarted = false;
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.88;
+          utter.pitch = 1.1;
+
+          utter.onstart = () => { speechStarted = true; };
+          utter.onend = () => {
+            if (charBox) charBox.classList.remove('talking');
+            if (replayBtn) replayBtn.classList.remove('speaking');
+          };
+          utter.onerror = () => playCloudTtsFallback(text);
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          playCloudTtsFallback(text);
+        }
+      }
+
+      // Fallback after 600ms if mobile WebView blocks SpeechSynthesis
+      setTimeout(() => {
+        if (!speechStarted) {
+          playCloudTtsFallback(text);
+        }
+      }, 600);
+    }
+
+    function playCloudTtsFallback(text) {
+      const charBox = document.getElementById('characterBox');
+      const replayBtn = document.getElementById('replayAudioBtn');
+      try {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=en&client=tw-ob`;
+        currentFallbackAudio = new Audio(url);
+        currentFallbackAudio.onended = () => {
+          if (charBox) charBox.classList.remove('talking');
+          if (replayBtn) replayBtn.classList.remove('speaking');
+        };
+        currentFallbackAudio.onerror = () => {
+          setTimeout(() => {
+            if (charBox) charBox.classList.remove('talking');
+            if (replayBtn) replayBtn.classList.remove('speaking');
+          }, 1200);
+        };
+        currentFallbackAudio.play().catch(() => {
+          setTimeout(() => {
+            if (charBox) charBox.classList.remove('talking');
+            if (replayBtn) replayBtn.classList.remove('speaking');
+          }, 1200);
+        });
+      } catch (e) {
+        setTimeout(() => {
+          if (charBox) charBox.classList.remove('talking');
+          if (replayBtn) replayBtn.classList.remove('speaking');
+        }, 1200);
+      }
+    }
+
+    // 4. Game State & Logic
+    let studentName = 'Student';
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let lives = 3;
+    let streak = 0;
+    let timer = null;
+    let timeLeft = 15;
+    const ROUND_TIME = 15;
+    let listeningOnlyMode = false;
+    let isAnswered = false;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function updateHeartsUI(lostIndex = -1) {
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`h${i}`);
+        if (i > lives) {
+          el.classList.add('lost');
+          if (i === lostIndex) {
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+          }
+        } else {
+          el.classList.remove('lost');
+        }
+      }
+    }
+
+    function startGame() {
+      const rawName = document.getElementById('studentNameInput').value.trim();
+      studentName = rawName || 'Little Chef';
+
+      unlockAudio();
+      questions = shuffle(FOODS);
+      currentIndex = 0;
+      score = 0;
+      lives = 3;
+      streak = 0;
+
+      document.getElementById('scoreDisplay').textContent = score;
+      updateHeartsUI();
+      showScreen('gameScreen');
+      loadRound();
+    }
+
+    function loadRound() {
+      if (lives <= 0) {
+        endGame(false);
+        return;
+      }
+      if (currentIndex >= questions.length) {
+        endGame(true);
+        return;
+      }
+
+      isAnswered = false;
+      const targetFood = questions[currentIndex];
+      const character = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      const sentence = `${character.pronoun} has got ${targetFood.label}.`;
+
+      document.getElementById('roundDisplay').textContent = `${currentIndex + 1} / ${questions.length}`;
+      document.getElementById('feedbackBanner').textContent = '';
+
+      const charBox = document.getElementById('characterBox');
+      charBox.className = 'character-box';
+      charBox.innerHTML = character.svg;
+
+      const speechEl = document.getElementById('speechText');
+      speechEl.dataset.sentence = sentence;
+      if (listeningOnlyMode) {
+        speechEl.textContent = '🎧 Listen carefully...';
+        speechEl.classList.add('hidden-listening');
+      } else {
+        speechEl.textContent = sentence;
+        speechEl.classList.remove('hidden-listening');
+      }
+
+      // Build 3 randomized options
+      const distractors = shuffle(FOODS.filter(f => f.id !== targetFood.id)).slice(0, 2);
+      const roundOptions = shuffle([targetFood, ...distractors]);
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      roundOptions.forEach(food => {
+        const card = document.createElement('div');
+        card.className = 'food-card';
+        // Alternate uppercase/lowercase visual variety slightly while keeping spelling accurate
+        card.innerHTML = `${food.svg}<div class="food-label">${food.label}</div>`;
+        card.onclick = () => handleChoice(food.id === targetFood.id, sentence);
+        grid.appendChild(card);
+      });
+
+      // Speak automatically
+      setTimeout(() => speakSentence(sentence), 250);
+
+      // Start 15s Timer
+      startTimer(sentence);
+    }
+
+    function startTimer(sentence) {
+      clearInterval(timer);
+      timeLeft = ROUND_TIME;
+      const fill = document.getElementById('timerFill');
+      fill.style.width = '100%';
+
+      timer = setInterval(() => {
+        if (isAnswered) {
+          clearInterval(timer);
+          return;
+        }
+        timeLeft -= 0.2;
+        const pct = Math.max(0, (timeLeft / ROUND_TIME) * 100);
+        fill.style.width = `${pct}%`;
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          handleChoice(false, sentence, true);
+        }
+      }, 200);
+    }
+
+    function handleChoice(isCorrect, sentence, isTimeout = false) {
+      if (isAnswered) return;
+      isAnswered = true;
+      clearInterval(timer);
+
+      document.querySelectorAll('.food-card').forEach(c => c.classList.add('disabled'));
+
+      const charBox = document.getElementById('characterBox');
+      const feedback = document.getElementById('feedbackBanner');
+
+      if (isCorrect) {
+        score += 10;
+        streak++;
+        document.getElementById('scoreDisplay').textContent = score;
+        charBox.classList.add('happy-jump');
+        playCorrectSfx();
+
+        if (streak % 3 === 0 && lives < 3) {
+          lives++;
+          updateHeartsUI();
+          playHeartBonusSfx();
+          feedback.textContent = `⭐ Awesome! +1 Bonus Heart! ❤️`;
+        } else {
+          feedback.textContent = `⭐ Yummy! Correct!`;
+        }
+      } else {
+        streak = 0;
+        const lostHeartIndex = lives;
+        lives--;
+        updateHeartsUI(lostHeartIndex);
+        charBox.classList.add('sad-shake');
+        playWrongSfx();
+        feedback.textContent = isTimeout ? `⏰ Time's up! (${sentence})` : `❌ Oops! (${sentence})`;
+      }
+
+      setTimeout(() => {
+        currentIndex++;
+        loadRound();
+      }, 1500);
+    }
+
+    function endGame(won) {
+      clearInterval(timer);
+      showScreen('endScreen');
+
+      document.getElementById('certStudentName').textContent = studentName;
+      document.getElementById('certFinalScore').textContent = `Score: ${score} / 100`;
+
+      if (won) {
+        document.getElementById('endEmoji').textContent = '🏆';
+        document.getElementById('endTitle').textContent = 'Great Job!';
+        document.getElementById('certStreakMsg').textContent = `Hearts Left: ${'❤️'.repeat(lives)}`;
+        speakSentence(`Great job ${studentName}! You are a super chef!`);
+      } else {
+        document.getElementById('endEmoji').textContent = '💔';
+        document.getElementById('endTitle').textContent = 'Game Over!';
+        document.getElementById('certStreakMsg').textContent = 'Out of hearts! Try again to serve all orders.';
+        speakSentence(`Nice try ${studentName}! Let's play again!`);
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('testSoundBtn').addEventListener('click', () => {
+      playCorrectSfx();
+      document.getElementById('soundStatus').textContent = '🔊 Playing welcome voice...';
+      speakSentence("Let's eat! Welcome to the cafe!");
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+
+    document.getElementById('replayAudioBtn').addEventListener('click', () => {
+      const sentence = document.getElementById('speechText').dataset.sentence;
+      if (sentence) speakSentence(sentence);
+    });
+
+    document.getElementById('toggleTextBtn').addEventListener('click', () => {
+      listeningOnlyMode = !listeningOnlyMode;
+      const btn = document.getElementById('toggleTextBtn');
+      const speechEl = document.getElementById('speechText');
+      if (listeningOnlyMode) {
+        btn.classList.add('active-mode');
+        speechEl.textContent = '🎧 Listen carefully...';
+        speechEl.classList.add('hidden-listening');
+      } else {
+        btn.classList.remove('active-mode');
+        speechEl.textContent = speechEl.dataset.sentence || '';
+        speechEl.classList.remove('hidden-listening');
+      }
+    });
+
+    document.getElementById('toggleMusicBtn').addEventListener('click', toggleCafeMusic);
+  </script>
+</body>
+</html>
